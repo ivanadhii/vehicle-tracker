@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Eye, Wifi, WifiOff } from 'lucide-react'
 import PersonList from './PersonList'
 
-const EMPTY_STATS = { active_count: 0, total_seen: 0, tracks: [] }
+const EMPTY_STATS = { active_count: 0, total_seen: 0, car_count: 0, bus_count: 0, truck_count: 0, tracks: [] }
 
 export default function CommandCenter({ streamId }) {
   const imgRef = useRef(null)
@@ -68,7 +68,7 @@ export default function CommandCenter({ streamId }) {
             </>
           )}
           <span className="ml-auto text-xs text-gray-600">
-            {stats.active_count} person{stats.active_count !== 1 ? 's' : ''} in frame
+            {stats.active_count} vehicle{stats.active_count !== 1 ? 's' : ''} in frame
           </span>
         </div>
 
@@ -94,7 +94,7 @@ export default function CommandCenter({ streamId }) {
           <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-3">
             Command Center
           </h2>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2 mb-2">
             <div className="bg-gray-800 rounded-xl p-3 text-center">
               <div className="text-3xl font-bold text-green-400 tabular-nums">
                 {stats.active_count}
@@ -108,9 +108,23 @@ export default function CommandCenter({ streamId }) {
               <div className="text-xs text-gray-500 mt-1">Total Detected</div>
             </div>
           </div>
+          <div className="grid grid-cols-3 gap-1.5">
+            <div className="bg-gray-800/60 rounded-lg p-2 text-center">
+              <div className="text-lg font-bold text-green-400 tabular-nums">{stats.car_count ?? 0}</div>
+              <div className="text-xs text-gray-600">Car</div>
+            </div>
+            <div className="bg-gray-800/60 rounded-lg p-2 text-center">
+              <div className="text-lg font-bold text-orange-400 tabular-nums">{stats.bus_count ?? 0}</div>
+              <div className="text-xs text-gray-600">Bus</div>
+            </div>
+            <div className="bg-gray-800/60 rounded-lg p-2 text-center">
+              <div className="text-lg font-bold text-cyan-400 tabular-nums">{stats.truck_count ?? 0}</div>
+              <div className="text-xs text-gray-600">Truck</div>
+            </div>
+          </div>
         </div>
 
-        {/* Person list */}
+        {/* Vehicle list */}
         <PersonList tracks={stats.tracks ?? []} />
       </div>
     </div>

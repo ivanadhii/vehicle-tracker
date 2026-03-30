@@ -1,4 +1,16 @@
-import { Users } from 'lucide-react'
+import { Car } from 'lucide-react'
+
+const TYPE_COLORS = {
+  Car:   'text-green-400',
+  Bus:   'text-orange-400',
+  Truck: 'text-cyan-400',
+}
+
+const TYPE_BG = {
+  Car:   'ring-green-500/30',
+  Bus:   'ring-orange-500/30',
+  Truck: 'ring-cyan-500/30',
+}
 
 function fmtTime(ts) {
   if (!ts) return '—'
@@ -16,17 +28,22 @@ function fmtDuration(first, last) {
   return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`
 }
 
-function PersonCard({ track }) {
+function VehicleCard({ track }) {
+  const ringColor = track.active ? (TYPE_BG[track.vehicle_type] ?? 'ring-green-500/30') : 'ring-gray-700/40'
+  const tagColor = TYPE_COLORS[track.vehicle_type] ?? 'text-green-400'
+
   return (
     <div
       className={`rounded-lg p-2.5 transition-colors ${
         track.active
-          ? 'bg-gray-800 ring-1 ring-green-500/30'
+          ? `bg-gray-800 ring-1 ${ringColor}`
           : 'bg-gray-800/40 ring-1 ring-gray-700/40'
       }`}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="font-semibold text-sm truncate">{track.tag}</span>
+        <span className={`font-semibold text-sm truncate ${track.active ? tagColor : 'text-gray-400'}`}>
+          {track.tag}
+        </span>
         <span
           className={`shrink-0 text-xs px-1.5 py-0.5 rounded-full font-medium ${
             track.active
@@ -57,40 +74,24 @@ function PersonCard({ track }) {
 
 export default function PersonList({ tracks }) {
   const active = tracks.filter(t => t.active)
-  const past = tracks.filter(t => !t.active)
 
-  if (tracks.length === 0) {
+  if (active.length === 0) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center text-gray-600 p-4">
-        <Users size={32} className="mb-2 opacity-30" />
-        <p className="text-sm">No detections yet</p>
+        <Car size={32} className="mb-2 opacity-30" />
+        <p className="text-sm">No vehicles detected</p>
       </div>
     )
   }
 
   return (
     <div className="flex-1 overflow-y-auto p-3 space-y-1.5">
-      {active.length > 0 && (
-        <>
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest py-1">
-            Active ({active.length})
-          </p>
-          {active.map(t => (
-            <PersonCard key={t.track_id} track={t} />
-          ))}
-        </>
-      )}
-
-      {past.length > 0 && (
-        <>
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest py-1 mt-2">
-            Past ({past.length})
-          </p>
-          {past.map(t => (
-            <PersonCard key={t.track_id} track={t} />
-          ))}
-        </>
-      )}
+      <p className="text-xs font-semibold text-gray-500 uppercase tracking-widest py-1">
+        Active ({active.length})
+      </p>
+      {active.map(t => (
+        <VehicleCard key={t.track_id} track={t} />
+      ))}
     </div>
   )
 }

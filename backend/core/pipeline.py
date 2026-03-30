@@ -11,7 +11,7 @@ from .tracker import TrackRegistry
 
 class StreamPipeline:
     """
-    Runs RTSP capture + YOLOv8 person detection + ByteTrack in a background thread.
+    Runs RTSP capture + YOLOv8 vehicle detection (car/bus/truck) + ByteTrack in a background thread.
     Stores the latest annotated frame + stats for WebSocket consumers to poll.
     """
 
@@ -82,10 +82,17 @@ class StreamPipeline:
                 else:
                     display_frame = frame.copy()
 
+                # COCO classes: 2=car, 5=bus, 7=truck
+                VEHICLE_COLORS = {
+                    "Car":   (0, 255, 100),   # green
+                    "Bus":   (0, 165, 255),   # orange
+                    "Truck": (255, 200, 0),   # cyan-blue
+                }
+
                 results = model.track(
                     display_frame,
                     persist=True,
-                    classes=[0],   # person only
+                    classes=[2, 5, 7],  # car, bus, truck
                     verbose=False,
                     device='cpu',
                     tracker='/app/bytetrack.yaml',
@@ -97,14 +104,15 @@ class StreamPipeline:
                     boxes = results[0].boxes.xyxy.cpu().numpy()
                     track_ids = results[0].boxes.id.cpu().numpy().astype(int)
                     confs = results[0].boxes.conf.cpu().numpy()
+                    class_ids = results[0].boxes.cls.cpu().numpy().astype(int)
 
-                    for box, raw_tid, conf in zip(boxes, track_ids, confs):
+                    for box, raw_tid, conf, cls_id in zip(boxes, track_ids, confs, class_ids):
                         tid = int(raw_tid)
-                        info = self._tracker.update(tid, float(conf))
+                        info = self._tracker.update(tid, float(conf), int(cls_id))
                         active_ids.add(tid)
 
                         x1, y1, x2, y2 = map(int, box)
-                        color = (0, 255, 100)
+                        color = VEHICLE_COLORS.get(info.vehicle_type, (0, 255, 100))
                         cv2.rectangle(display_frame, (x1, y1), (x2, y2), color, 2)
 
                         label = info.tag
